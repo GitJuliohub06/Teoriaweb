@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Programación Web</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #4CAF50;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.correct {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+            animation: incorrectShake 0.6s ease;
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .feedback-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .correct .feedback-icon {
+            color: #4CAF50;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .incorrect .feedback-icon {
+            color: #f44336;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes scaleIn {
+            0% { transform: translateY(-50%) scale(0); }
+            50% { transform: translateY(-50%) scale(1.2); }
+            100% { transform: translateY(-50%) scale(1); }
+        }
+
+        .score-section {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .score-section h2 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .score-details {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Cuestionario de Programación Web</h1>
+            <p>50 Preguntas | JavaScript, Node.js, Express, React & más</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="quiz-content" id="quizContent"></div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "¿Cuál es la diferencia entre == y === en JavaScript?",
+                options: [
+                    "No hay diferencia, son lo mismo",
+                    "== compara valor y tipo, === solo compara valor",
+                    "== compara solo valor (con coerción), === compara valor y tipo",
+                    "=== es más lento que =="
+                ],
+                correct: 2
+            },
+            {
+                question: "Una función asíncrona se declara con la palabra clave 'async'",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Cuántos estados puede tener una Promise en JavaScript?",
+                options: ["2 estados", "3 estados", "4 estados", "5 estados"],
+                correct: 1
+            },
+            {
+                question: "¿Cuál de estas declaraciones tiene scope de bloque?",
+                options: ["var", "let y const", "solo var y let", "ninguna"],
+                correct: 1
+            },
+            {
+                question: "DOM significa 'Document Object Model'",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué es el hoisting en JavaScript?",
+                options: [
+                    "Un error de sintaxis",
+                    "Comportamiento donde las declaraciones se mueven al inicio de su scope",
+                    "Una forma de optimizar el código",
+                    "Un método de arrays"
+                ],
+                correct: 1
+            },
+            {
+                question: "Las arrow functions tienen su propio contexto 'this'",
+                options: ["Verdadero", "Falso"],
+                correct: 1
+            },
+            {
+                question: "¿Qué devuelve el método fetch()?",
+                options: [
+                    "Un objeto JSON",
+                    "Una Promise",
+                    "Un array",
+                    "Un string"
+                ],
+                correct: 1
+            },
+            {
+                question: "El Event Loop es responsable de manejar operaciones asíncronas en JavaScript",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la sintaxis correcta para destructuring de un objeto?",
+                options: [
+                    "const [name, age] = person",
+                    "const {name, age} = person",
+                    "const (name, age) = person",
+                    "const <name, age> = person"
+                ],
+                correct: 1
+            },
+            {
+                question: "Node.js está construido sobre el motor V8 de Chrome",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa NPM?",
+                options: [
+                    "Node Programming Manager",
+                    "New Package Manager",
+                    "Node Package Manager",
+                    "Network Protocol Manager"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Qué comando crea un archivo package.json?",
+                options: [
+                    "npm create",
+                    "npm start",
+                    "npm init",
+                    "npm install"
+                ],
+                correct: 2
+            },
+            {
+                question: "devDependencies son paquetes necesarios solo en desarrollo",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué sistema de módulos usa Node.js por defecto?",
+                options: [
+                    "ES6 Modules",
+                    "CommonJS (require/module.exports)",
+                    "AMD",
+                    "UMD"
+                ],
+                correct: 1
+            },
+            {
+                question: "Express.js es un framework de Node.js",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la principal diferencia entre Node.js y Express.js?",
+                options: [
+                    "Node.js es más rápido",
+                    "Express.js es el entorno, Node.js es el framework",
+                    "Node.js es el entorno, Express.js es el framework",
+                    "No hay diferencia"
+                ],
+                correct: 2
+            },
+            {
+                question: "Un middleware en Express tiene acceso a:",
+                options: [
+                    "Solo req",
+                    "Solo res",
+                    "req, res y next",
+                    "Solo next"
+                ],
+                correct: 2
+            },
+            {
+                question: "¿Qué hace express.json() middleware?",
+                options: [
+                    "Convierte objetos a JSON",
+                    "Parsea el body de peticiones JSON",
+                    "Crea archivos JSON",
+                    "Valida JSON"
+                ],
+                correct: 1
+            },
+            {
+                question: "En Express, next() se usa para pasar al siguiente middleware",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa CORS?",
+                options: [
+                    "Common Origin Resource Sharing",
+                    "Cross-Origin Resource Sharing",
+                    "Core Origin Request System",
+                    "Cross-Object Resource System"
+                ],
+                correct: 1
+            },
+            {
+                question: "CORS es necesario para permitir peticiones desde diferentes dominios",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Cómo se habilita CORS en Express?",
+                options: [
+                    "app.use(cors())",
+                    "app.enable('cors')",
+                    "app.cors(true)",
+                    "app.allowCors()"
+                ],
+                correct: 0
+            },
+            {
+                question: "¿Qué es una API REST?",
+                options: [
+                    "Un tipo de base de datos",
+                    "Un estilo arquitectónico para servicios web usando HTTP",
+                    "Un lenguaje de programación",
+                    "Un framework de JavaScript"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué método HTTP se usa para crear recursos?",
+                options: ["GET", "POST", "PUT", "DELETE"],
+                correct: 1
+            },
+            {
+                question: "PUT se usa para actualizar recursos completamente",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué código HTTP indica que un recurso fue creado exitosamente?",
+                options: ["200", "201", "204", "301"],
+                correct: 1
+            },
+            {
+                question: "El código HTTP 404 significa:",
+                options: [
+                    "Servidor caído",
+                    "No autorizado",
+                    "Recurso no encontrado",
+                    "Error del servidor"
+                ],
+                correct: 2
+            },
+            {
+                question: "REST es stateless, lo que significa que el servidor no guarda información entre peticiones",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Cuál es la principal diferencia entre HTTP y HTTPS?",
+                options: [
+                    "HTTPS es más rápido",
+                    "HTTPS usa encriptación SSL/TLS",
+                    "HTTP es más seguro",
+                    "No hay diferencia"
+                ],
+                correct: 1
+            },
+            {
+                question: "Los headers HTTP contienen metadatos de la petición/respuesta",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿En qué método HTTP NO se usa típicamente el body?",
+                options: ["POST", "PUT", "GET", "PATCH"],
+                correct: 2
+            },
+            {
+                question: "React es una librería para construir interfaces de usuario",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué es JSX?",
+                options: [
+                    "Un lenguaje de programación",
+                    "JavaScript XML - extensión de sintaxis",
+                    "Un framework",
+                    "Una base de datos"
+                ],
+                correct: 1
+            },
+            {
+                question: "¿Qué son las props en React?",
+                options: [
+                    "Propiedades mutables del componente",
+                    "Propiedades inmutables que se pasan de padre a hijo",
+                    "Funciones del componente",
+                    "Estilos CSS"
+                ],
+                correct: 1
+            },
+            {
+                question: "El estado (state) en React es inmutable y no se puede cambiar",
+                options: ["Verdadero", "Falso"],
+                correct: 1
+            },
+            {
+                question: "¿Qué hook se usa para manejar estado en componentes funcionales?",
+                options: [
+                    "useEffect",
+                    "useState",
+                    "useContext",
+                    "useReducer"
+                ],
+                correct: 1
+            },
+            {
+                question: "useEffect() se ejecuta después del render",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué es el Virtual DOM?",
+                options: [
+                    "El DOM real del navegador",
+                    "Una representación en memoria del DOM",
+                    "Un framework de React",
+                    "Un tipo de componente"
+                ],
+                correct: 1
+            },
+            {
+                question: "Los hooks pueden usarse dentro de loops y condicionales",
+                options: ["Verdadero", "Falso"],
+                correct: 1
+            },
+            {
+                question: "¿Qué es Vite?",
+                options: [
+                    "Un framework de React",
+                    "Una librería de animaciones",
+                    "Un build tool y dev server moderno",
+                    "Un gestor de estado"
+                ],
+                correct: 2
+            },
+            {
+                question: "Vite es más rápido que Create React App",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué comando crea un proyecto con Vite?",
+                options: [
+                    "npm init vite",
+                    "npm create vite",
+                    "npm install vite",
+                    "npm start vite"
+                ],
+                correct: 1
+            },
+            {
+                question: "El Frontend se refiere a la parte del servidor de una aplicación",
+                options: ["Verdadero", "Falso"],
+                correct: 1
+            },
+            {
+                question: "¿Qué es una SPA (Single Page Application)?",
+                options: [
+                    "Una aplicación con una sola función",
+                    "Una aplicación que carga una sola página HTML y actualiza dinámicamente",
+                    "Una aplicación sin JavaScript",
+                    "Una aplicación solo de backend"
+                ],
+                correct: 1
+            },
+            {
+                question: "CSR significa Client-Side Rendering",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            },
+            {
+                question: "¿Qué significa JSON?",
+                options: [
+                    "JavaScript Object Notation",
+                    "JavaScript Online Network",
+                    "Java Standard Object Notation",
+                    "JavaScript Open Node"
+                ],
+                correct: 0
+            },
+            {
+                question: "JSON.parse() convierte un objeto JavaScript a string JSON",
+                options: ["Verdadero", "Falso"],
+                correct: 1
+            },
+            {
+                question: "¿Qué palabra clave se usa con await?",
+                options: [
+                    "function",
+                    "async",
+                    "promise",
+                    "return"
+                ],
+                correct: 1
+            },
+            {
+                question: "async/await hace el código asíncrono más legible que usar .then()",
+                options: ["Verdadero", "Falso"],
+                correct: 0
+            }
+        ];
+
+        let currentScore = 0;
+        let answeredQuestions = 0;
+
+        function renderQuiz() {
+            const quizContent = document.getElementById('quizContent');
+            quizContent.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+                questionCard.innerHTML = `
+                    <div class="question-number">Pregunta ${index + 1} de ${questions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options" id="options-${index}">
+                        ${q.options.map((option, optIndex) => `
+                            <div class="option" onclick="selectAnswer(${index}, ${optIndex})">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                quizContent.appendChild(questionCard);
+            });
+        }
+
+        function selectAnswer(questionIndex, optionIndex) {
+            const optionsContainer = document.getElementById(`options-${questionIndex}`);
+            const options = optionsContainer.querySelectorAll('.option');
+            
+            // Si ya fue respondida, no hacer nada
+            if (options[0].classList.contains('disabled')) return;
+
+            answeredQuestions++;
+            
+            // Deshabilitar todas las opciones
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            const correctIndex = questions[questionIndex].correct;
+            
+            if (optionIndex === correctIndex) {
+                // Respuesta correcta
+                options[optionIndex].classList.add('correct');
+                options[optionIndex].innerHTML += '<span class="feedback-icon">✓</span>';
+                currentScore++;
+            } else {
+                // Respuesta incorrecta
+                options[optionIndex].classList.add('incorrect');
+                options[optionIndex].innerHTML += '<span class="feedback-icon">✗</span>';
+                // Mostrar la respuesta correcta
+                options[correctIndex].classList.add('correct');
+                options[correctIndex].innerHTML += '<span class="feedback-icon">✓</span>';
+            }
+
+            updateProgress();
+
+            // Si todas las preguntas fueron respondidas, mostrar resultados
+            if (answeredQuestions === questions.length) {
+                setTimeout(showResults, 1000);
+            }
+        }
+
+        function updateProgress() {
+            const progress = (answeredQuestions / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            const quizContent = document.getElementById('quizContent');
+            const percentage = ((currentScore / questions.length) * 100).toFixed(1);
+            
+            let message = '';
+            let emoji = '';
+            
+            if (percentage >= 90) {
+                message = '¡Excelente! Dominas muy bien los conceptos';
+                emoji = '🏆';
+            } else if (percentage >= 70) {
+                message = '¡Muy bien! Tienes un buen conocimiento';
+                emoji = '🎉';
+            } else if (percentage >= 50) {
+                message = 'Bien, pero hay espacio para mejorar';
+                emoji = '📚';
+            } else {
+                message = 'Sigue estudiando, ¡tú puedes!';
+                emoji = '💪';
+            }
+
+            quizContent.innerHTML = `
+                <div class="score-section">
+                    <h2>${emoji} Resultados Finales</h2>
+                    <div class="score-details">
+                        ${message}
+                    </div>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-number">${currentScore}</div>
+                            <div class="stat-label">Correctas</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${questions.length - currentScore}</div>
+                            <div class="stat-label">Incorrectas</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${percentage}%</div>
+                            <div class="stat-label">Puntuación</div>
+                        </div>
+                    </div>
+                    <button class="restart-btn" onclick="restartQuiz()">
+                        🔄 Reintentar Cuestionario
+                    </button>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentScore = 0;
+            answeredQuestions = 0;
+            document.getElementById('progressFill').style.width = '0%';
+            renderQuiz();
+        }
+
+        // Inicializar el cuestionario
+        renderQuiz();
+    </script>
+</body>
+</html>
